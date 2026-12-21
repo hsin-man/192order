@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>192巷食堂管理後台</title>
+<style>
+body{font-family:"Microsoft JhengHei",Arial,sans-serif;background:#f5ead8;margin:0;color:#333;padding-bottom:30px}
+header{background:#5c6148;color:white;text-align:center;padding:18px 12px;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header h1{margin:0;font-size:24px;letter-spacing:1px}header p{margin:6px 0 0;font-size:13px;opacity:.9}
+.container{max-width:900px;margin:auto;padding:12px}.card{background:#fffaf0;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+.login-card{max-width:420px;margin:40px auto;background:#fffaf0;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c9b89c;border-radius:10px;font-size:16px;background:white;color:#333}
+button{border:0;border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer;background:#c65f26;color:white;font-weight:bold}
+button.secondary{background:#586047}button.gray{background:#868e96}button.red{background:#c92a2a}button.green{background:#2f9e44}button.yellow{background:#f08c00;color:white}button:disabled{opacity:.55;cursor:not-allowed}
+.tabs{display:flex;gap:8px;margin:12px 0;position:sticky;top:74px;z-index:40;background:#f5ead8;padding:8px 0}.tabs button{flex:1;background:#fff;color:#4f3c24;border:1px solid #d9a45f}.tabs button.active{background:#c65f26;color:#fff;border-color:#c65f26}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.summary .box{background:#fff;border:1px solid #eadcc6;border-radius:14px;padding:12px;text-align:center}.summary .num{font-size:24px;font-weight:bold;color:#b23b25}.summary .label{font-size:13px;color:#666;margin-top:4px}
+.sound-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sound-status{font-weight:bold;color:#b23b25}.notice{background:#fff4cc;border-left:6px solid #f08c00;padding:10px;border-radius:8px;line-height:1.6;font-size:14px}
+.order-card{background:#fff;border:1px solid #eadcc6;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}.order-card.new{border-left:8px solid #e03131}.order-card.pending{border-left:8px solid #f08c00}.order-card.done{border-left:8px solid #2f9e44}.order-card.cancel{opacity:.72;border-left:8px solid #868e96}
+@keyframes pulseRed{0%{box-shadow:0 0 0 rgba(224,49,49,0)}50%{box-shadow:0 0 18px rgba(224,49,49,.38)}100%{box-shadow:0 0 0 rgba(224,49,49,0)}}
+.order-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.order-id{font-size:22px;font-weight:bold;color:#b23b25}.status-badge{border-radius:999px;padding:5px 10px;font-size:13px;font-weight:bold;color:white;white-space:nowrap}.st-new{background:#e03131}.st-processing{background:#f08c00}.st-done{background:#2f9e44}.st-cancel{background:#868e96}
+.order-info{line-height:1.8;margin-top:8px}.amount{font-size:20px;color:#c92a2a;font-weight:bold}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.actions button{flex:1;min-width:92px}.detail{display:none;margin-top:12px;background:#fff8e8;border-radius:12px;padding:12px;white-space:pre-wrap;line-height:1.7;border:1px dashed #d9a45f}.detail.show{display:block}
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.filter-row button{white-space:nowrap;background:#fff;color:#4f3c24;border:1px solid #d9a45f}.filter-row button.active{background:#586047;color:white;border-color:#586047}
+.menu-category{margin-top:12px}.menu-title{font-size:18px;font-weight:bold;color:#b23b25;margin:12px 0 8px}.menu-item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid #eadcc6;border-radius:12px;padding:10px;margin:8px 0}.menu-name{font-weight:bold}.menu-sub{font-size:13px;color:#777;margin-top:3px}.menu-status-text{min-width:48px;font-weight:bold;text-align:right}.menu-status-text.normal{color:#2f9e44}.menu-status-text.soldout{color:#c92a2a}
+.menu-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}.menu-toolbar button{flex:1;min-width:120px}.menu-save-note{font-size:14px;color:#b23b25;font-weight:bold;margin-top:8px}.menu-check{display:flex;align-items:center;gap:10px}.menu-check input{width:auto;transform:scale(1.25)}.menu-item.changed{border:2px solid #f08c00;background:#fff8e8}
+.store-status{font-size:22px;font-weight:bold;border-radius:16px;padding:14px;text-align:center;margin:10px 0}.store-open{background:#d3f9d8;color:#2b8a3e}.store-closed{background:#ffe3e3;color:#c92a2a}.store-pause{background:#fff3bf;color:#b23b25}.week-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.week-item{background:#fff;border:1px solid #eadcc6;border-radius:12px;padding:12px;display:flex;gap:8px;align-items:center;font-weight:bold}.week-item input{width:auto;transform:scale(1.25)}.store-actions{display:flex;gap:8px;flex-wrap:wrap}.store-actions button{flex:1;min-width:120px}.hidden{display:none!important}.empty{text-align:center;color:#777;padding:28px 8px;line-height:1.8}.loading{text-align:center;padding:18px;color:#777}.small{font-size:13px;color:#666;line-height:1.6}
+.delivery-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.delivery-grid .full{grid-column:1/-1}.switch-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eadcc6;border-radius:12px;padding:12px;font-weight:bold}.switch-row input{width:auto;transform:scale(1.25)}.delivery-preview{font-size:14px;color:#666;line-height:1.6;margin-top:8px}
+@media(max-width:700px){header h1{font-size:22px}.container{padding:10px}.summary{grid-template-columns:repeat(2,1fr)}.tabs{top:68px}.order-head{align-items:center}.actions button{font-size:14px;padding:10px 6px}.order-id{font-size:20px}.week-grid,.delivery-grid{grid-template-columns:1fr 1fr}.delivery-grid .full{grid-column:1/-1}}
+
+/* V5.4.3：品項搜尋、類別篩選、浮動儲存列 */
+.menu-search-wrap{position:sticky;top:136px;z-index:35;background:#fffaf0;padding:10px 0 8px;border-bottom:1px solid #eadcc6}
+.menu-search-input{width:100%;box-sizing:border-box;padding:12px 42px 12px 12px;border:1px solid #c9b89c;border-radius:12px;font-size:16px;background:#fff;color:#333}
+.menu-search-box{position:relative}.menu-search-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:#868e96;border-radius:999px;width:30px;height:30px;padding:0;display:none}.menu-search-clear.show{display:block}
+.menu-category-filter{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch}.menu-category-filter button{white-space:nowrap;background:#fff;color:#4f3c24;border:1px solid #d9a45f;padding:8px 11px}.menu-category-filter button.active{background:#586047;color:#fff;border-color:#586047}
+.menu-result-note{font-size:13px;color:#666;margin-top:7px}
+.menu-empty-search{text-align:center;color:#777;padding:30px 10px}
+.menu-floating-actions{display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:500;width:min(860px,calc(100% - 20px));background:#fff3df;border:2px solid #d9a45f;border-radius:16px;box-shadow:0 5px 22px rgba(0,0,0,.28);padding:9px;box-sizing:border-box;align-items:center;gap:8px}.menu-floating-actions.show{display:flex}.menu-floating-count{font-weight:bold;color:#b23b25;white-space:nowrap;padding:0 6px}.menu-floating-actions button{flex:1;min-width:100px}.menu-floating-actions .save{background:#2f9e44}.menu-floating-actions .discard{background:#868e96}
+.menu-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:600;background:#2f9e44;color:#fff;padding:11px 18px;border-radius:999px;font-weight:bold;box-shadow:0 4px 18px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}.menu-toast.show{opacity:1}
+body.menu-editing{padding-bottom:96px}
+@media(max-width:700px){.menu-search-wrap{top:128px}.menu-floating-actions{bottom:8px}.menu-floating-count{font-size:13px}.menu-floating-actions button{padding:10px 7px;font-size:14px}}
+
+.cal64nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.cal64grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal64grid button{padding:6px 0;min-width:0;font-size:14px;min-height:54px;color:#234}.cal64grid small{display:block;font-size:10px}.cal64grid .closed{background:#fbdcda;color:#a32222}.cal64grid .noDelivery{background:#fff0bf;color:#805800}.cal64grid .normal{background:#e1f2e4}.cal64grid .changed{outline:2px solid #a36a22}.cal64float{position:sticky;bottom:8px;background:#fff3df;padding:10px;z-index:100;border-radius:10px;display:flex;gap:8px;align-items:center}.cal64float[hidden]{display:none}.tabs{flex-wrap:wrap}.tabs button{min-width:105px}.print-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}.print-settings label{display:flex;align-items:center;gap:8px}.print-settings input{width:auto}.print-settings select{max-width:100%;min-width:80px}.print-row65{padding:12px 0;border-bottom:1px solid #eadcc6}.print-row65 .small{margin:6px 0}.print-row65 .store-actions{flex-wrap:wrap}
+.print-row-title65{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.print-status-badge65{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px;font-weight:800;font-size:14px;line-height:1.4}
+.print-status-badge65::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.print-status-good65{background:#DDF3E3;color:#17632B}
+.print-status-warn65{background:#FFF0CC;color:#8B4700}
+.print-status-error65{background:#FCE1E3;color:#A61925}
+.print-status-neutral65{background:#E9EEF3;color:#42536A}
+#printCounts65{display:flex;flex-wrap:wrap;gap:8px}
+
+ .wait-preview658{background:#ffd98a;color:#74300b;border-left:6px solid #b23b25;border-radius:10px;padding:12px;font-size:18px;font-weight:bold;line-height:1.5;margin-bottom:12px}
+.wait-form658 label{display:block;font-weight:bold;margin-bottom:7px}
+.wait-controls658{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.wait-controls658 input{flex:1;min-width:90px;max-width:180px;font-size:22px;text-align:center;font-weight:bold}
+.wait-controls658 strong{white-space:nowrap}
+.wait-controls658 button{flex:1;min-width:110px;min-height:48px;background:#2f9e44}
+#waitMsg658{font-weight:bold;color:#8c3b17}
+
+.channel664{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:5px 0 10px}
+.channel664 button{flex:1 1 130px;font-size:14px;min-height:42px;padding:8px 9px;border-radius:10px;border:1px solid transparent;white-space:normal}
+.channel664 .channel-open{background:#dcfce7;color:#14532d;border-color:#86b99a}
+.channel664 .channel-stop{background:#fee2e2;color:#991b1b;border-color:#e8a4a4}
+.channel664 .channel-muted{background:#f0f0f0;color:#555;border-color:#ccc}
+.channel664 button:disabled{opacity:.65;cursor:not-allowed}
+.channel664 small{flex-basis:100%;color:#555}
+.channelItem664{width:100%;padding-top:3px;border-top:1px solid #eee}
+.channelCategory664{background:#fff6e7;padding:7px;border-radius:10px}
+.channelStore664 .channel664{background:#f9f8f5;padding:8px;border-radius:10px}
+</style>
+</head>
+<body>
+<header><h1>192巷食堂｜店家後台 V6.6.4</h1><p>訂單管理・品項售完・營業設定・新單鈴聲提醒</p></header>
+<div id="loginView" class="login-card"><h2>後台登入</h2><p class="small">請輸入後台密碼。預設密碼為 1920，可之後在 Apps Script 系統設定調整。</p><input id="pinInput" type="password" placeholder="請輸入密碼" autocomplete="off"><button style="width:100%;margin-top:12px" onclick="loginAdmin()">登入後台</button><div id="loginMsg" class="small" style="margin-top:10px;color:#c92a2a"></div></div>
+<div id="appView" class="container hidden">
+  <div class="card"><div class="sound-row"><button id="soundBtn" class="secondary" onclick="enableSound()">🔔 啟用鈴聲</button><span id="soundStatus" class="sound-status">鈴聲尚未啟用</span><button class="gray" onclick="manualRefresh()">重新整理</button><button class="gray" onclick="logoutAdmin()">登出</button><span id="connectionStatus" class="small" style="margin-left:auto;font-weight:bold;color:#2b8a3e">🟢 已連線</span></div><div class="notice" style="margin-top:10px">新訂單自動顯示「已接單」，偵測到新訂單時響鈴一次。餐點完成並確認已出紙後，按「完成」即可。</div></div>
+  <div class="tabs"><button id="tabOrders" class="active" onclick="switchTab('orders')">📋 訂單管理</button><button id="tabMenu" onclick="switchTab('menu')">🍽 品項管理</button><button id="tabStore" onclick="switchTab('store')">🏪 營業設定</button><button id="tabPrint" onclick="switchTab('print')">🖨 列印管理</button></div>
+  <section id="ordersPanel"><div class="card"><div class="summary"><div class="box"><div id="newCount" class="num">0</div><div class="label">已接單／待完成</div></div><div class="box"><div id="doneCount" class="num">0</div><div class="label">已完成</div></div><div class="box"><div id="totalCount" class="num">0</div><div class="label">今日訂單</div></div></div></div><div class="card"><div class="filter-row"><button id="filterAll" class="active" onclick="setFilter('全部')">全部</button><button id="filterNew" onclick="setFilter('已接單')">已接單</button><button id="filterPending" class="hidden" onclick="setFilter('待付款')">待付款</button><button id="filterDone" onclick="setFilter('已完成')">已完成</button><button id="filterCancel" onclick="setFilter('取消')">取消</button></div><div id="ordersList" class="loading">讀取訂單中...</div></div></section>
+  <section id="menuPanel" class="hidden"><div class="card"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="green" onclick="resetAllMenuNormal()">🔄 恢復全店品項</button></div><div class="notice">分類及單品的通路按鈕可立即暫停／恢復販售，隔日 00:00 自動解除；外帶、外送及團揪共用。原全店售完、持續停售及價格仍需按「儲存變更」。分類恢復不會開啟原本售完、長期停售或隱藏的單品。</div><div id="channelMenuReset664"></div><div id="menuList" class="loading">讀取品項中...</div></div></section>
+  <section id="storePanel" class="hidden">
+    <div class="card">
+      <h2>⏱ 外送／外帶等候時間</h2>
+      <div class="wait-preview658" id="waitCurrent658" aria-live="polite">讀取目前設定中…</div>
+      <form class="wait-form658" onsubmit="event.preventDefault();saveWait658()">
+        <label for="waitMinutes658">目前需等候</label>
+        <div class="wait-controls658"><input id="waitMinutes658" type="number" inputmode="numeric" min="0" max="999" step="1" required placeholder="20" oninput="editWait658()" disabled><strong>分鐘</strong><button type="submit" id="waitSave658" disabled>立即更新</button></div>
+      </form>
+      <p class="small" style="margin:8px 0">輸入 0 可隱藏提醒。設定會保留至下次更新。</p>
+      <div id="waitMsg658" class="small" role="status"></div>
+    </div>
+    <div class="card"><h2>🏪 營業狀態</h2><div id="storeStatusBox" class="store-status store-closed">讀取中...</div><div id="channelStore664"></div><p class="small">臨時暫停隔日 00:00 自動解除；公休日仍同步停止接單。外帶、外送與團揪共用接單狀態。</p><button class="gray" onclick="loadStoreStatus()">重新讀取</button><div id="storeMsg" class="small" style="margin-top:10px;color:#b23b25"></div></div>
+    <div class="card"><h2>📅 每週營業日</h2><div class="notice">有勾選代表營業；未勾選代表公休。首頁會依設定顯示今日公休提示。</div><div class="week-grid"><label class="week-item"><input class="weekday" type="checkbox" value="1">週一</label><label class="week-item"><input class="weekday" type="checkbox" value="2">週二</label><label class="week-item"><input class="weekday" type="checkbox" value="3">週三</label><label class="week-item"><input class="weekday" type="checkbox" value="4">週四</label><label class="week-item"><input class="weekday" type="checkbox" value="5">週五</label><label class="week-item"><input class="weekday" type="checkbox" value="6">週六</label><label class="week-item"><input class="weekday" type="checkbox" value="0">週日</label></div><button style="width:100%;margin-top:12px" onclick="saveWeekdays()">儲存營業日設定</button></div>
+    <div class="card"><h2>📅 月曆營業設定</h2><p class="small">選擇設定模式後點選多個日期，最後一次儲存。恢復預設會保留每週營業日及既有外送規則。</p><div class="cal64nav"><button onclick="calMove64(-1)">‹</button><strong id="calTitle64"></strong><button onclick="calMove64(1)">›</button></div><div class="cal64nav"><select id="calMode64"><option value="closed">設定公休</option><option value="noDelivery">設定不外送</option><option value="default">恢復預設</option></select></div><div id="calGrid64" class="cal64grid"></div><p id="calMsg64" class="small"></p><button onclick="calClear64()">清除本月指定設定</button></div>
+    <div class="card"><h2>🛵 外送設定</h2><div class="delivery-grid"><label class="switch-row full"><input id="deliveryEnabled" type="checkbox" onchange="markDeliveryChanged()">啟用外送</label><div><div class="small">外送預設截止時間</div><input id="deliveryCutoffTime" type="time" onchange="markDeliveryChanged()"></div><div><div class="small">今日截止時間</div><input id="deliveryTodayCutoffTime" type="time" onchange="markDeliveryChanged()"></div></div><div id="deliveryPreview" class="delivery-preview">讀取中...</div><button style="width:100%;margin-top:12px" onclick="saveDeliverySettings()">儲存外送設定</button><div id="deliveryMsg" class="small" style="margin-top:10px;color:#b23b25"></div></div>
+  <div id="calFloat64" class="cal64float" hidden><span id="calCount64"></span><button onclick="calDiscard64()">放棄</button><button id="calSave64" onclick="calSave64()">儲存月曆設定</button></div>
+  </section>
+  <section id="printPanel" class="hidden">
+    <div class="card">
+      <h2>🖨 自動列印設定</h2>
+      <div class="notice">店內 iPhone 須持續開啟正式接單程式。關閉自動列印不影響訂單與通知；既有等待中任務保留，重新開啟後可繼續處理。關閉期間的新單不會自動補印。</div>
+      <div class="print-settings">
+        <label><input type="checkbox" id="printEnabled65"> 啟用自動列印</label>
+        <label><input type="checkbox" id="printNormal65"> 外送 / 外帶</label>
+        <label><input type="checkbox" id="printGroup65"> 團揪整團</label>
+        <label><input type="checkbox" id="printDine65"> 內用</label>
+        <label>餐點字體 <select id="printFont65"><option value="2">大字（測試通過）</option><option value="1">標準</option></select></label>
+        <label>餐點間距 <select id="printGap65"><option value="0">緊密</option><option value="1">適中（測試通過）</option><option value="2">加寬</option></select></label>
+      </div>
+      <div class="store-actions"><button onclick="printSave65()" id="printSave65Btn" disabled>儲存列印設定</button><button class="gray" onclick="printLoad65()">重新整理</button></div>
+      <p id="printMsg65" class="small" role="status"></p>
+    </div>
+    <div class="card">
+      <h2>列印狀態</h2><div id="printHeart65" class="notice">讀取中...</div>
+      <div id="printCounts65" style="margin:12px 0;font-weight:bold"></div>
+      <p class="small"><strong>綠色狀態：正常出紙時不需操作。</strong> 橘色、紅色狀態請檢查紙本及列印機。已送出列印只代表資料傳送成功，不保證紙張已印出。遇到缺紙、斷電或無法確認時，先停止可能仍在處理該訂單的手機接單程式並核對紙本，再按補印或確認不再出單。列表顯示最近100筆任務與所有待處理異常。</p>
+      <div id="printRows65"></div>
+    </div>
+  </section>
+</div>
+
+<div id="menuFloatingActions" class="menu-floating-actions" aria-live="polite">
+  <div id="menuFloatingCount" class="menu-floating-count">已修改 0 項</div>
+  <button class="discard" type="button" onclick="discardMenuChanges()">放棄變更</button>
+  <button class="save" type="button" onclick="saveMenuChanges()">儲存變更</button>
+</div>
+<div id="menuToast" class="menu-toast">✅ 已儲存成功</div>
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyC6rcxdjOABB5-0wPeTsouz-bWyqzLA96OBjHR5wiN3eexFWxnDqEjSpoN2lFHHXRi_w/exec";
+let adminPin='', orders=[], menuItems=[], menuChanges={}, currentFilter='全部',  soundEnabled=false, audioCtx=null, autoTimer=null, menuSearchTerm='', menuCategoryFilter='全部', menuSaving=false, menuSearchComposing=false;
+const seenOrderIds659=new Set();
+function acceptedOrder659(status){return ['新訂單','處理中','製作中','已接單'].includes(String(status||'').trim());}
+function orderStatus659(status){return acceptedOrder659(status)?'已接單':(status||'狀態不明');}
+let ordersLoading=false, menuLoading=false, storeLoading=false;
+
+function setConnectionStatus(ok,text){
+  const el=document.getElementById('connectionStatus');
+  if(!el)return;
+  el.textContent=ok?'🟢 '+(text||'已連線'):'🟠 '+(text||'連線不穩，保留目前資料');
+  el.style.color=ok?'#2b8a3e':'#b26a00';
+}
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function jsonpOnce(params,timeoutMs=25000){
+  return new Promise((resolve,reject)=>{
+    const p=Object.assign({},params);
+    const cb='cb_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    const s=document.createElement('script');
+    let finished=false;
+    let timer=null;
+    p.callback=cb;
+    p.t=Date.now();
+
+    function cleanup(){
+      if(timer)clearTimeout(timer);
+      if(window[cb])delete window[cb];
+      if(s.parentNode)s.parentNode.removeChild(s);
+    }
+
+    window[cb]=(data)=>{
+      if(finished)return;
+      finished=true;
+      cleanup();
+      resolve(data||{});
+    };
+
+    s.onerror=()=>{
+      if(finished)return;
+      finished=true;
+      cleanup();
+      reject(new Error('network'));
+    };
+
+    s.src=GOOGLE_SCRIPT_URL+'?'+Object.keys(p).map(k=>encodeURIComponent(k)+'='+encodeURIComponent(p[k])).join('&');
+    document.body.appendChild(s);
+
+    timer=setTimeout(()=>{
+      if(finished)return;
+      finished=true;
+      cleanup();
+      reject(new Error('timeout'));
+    },timeoutMs);
+  });
+}
+
+async function jsonp(params,options={}){
+  const retries=options.retries===undefined?2:Number(options.retries);
+  const timeoutMs=options.timeoutMs||25000;
+  let lastErr=null;
+  for(let attempt=0;attempt<=retries;attempt++){
+    try{
+      const res=await jsonpOnce(params,timeoutMs);
+      setConnectionStatus(true,'已連線');
+      return res;
+    }catch(err){
+      lastErr=err;
+      if(attempt<retries)await sleep(attempt===0?700:1600);
+    }
+  }
+  setConnectionStatus(false,'連線不穩，系統會自動重試');
+  throw lastErr||new Error('network');
+}
+const ADMIN_LOGIN_KEY='192order_admin_login_v55';
+const ADMIN_LOGIN_DAYS=30;
+function saveAdminLogin(pin){
+  localStorage.setItem(ADMIN_LOGIN_KEY,JSON.stringify({pin:pin,expires:Date.now()+ADMIN_LOGIN_DAYS*24*60*60*1000}));
+}
+function clearAdminLogin(){localStorage.removeItem(ADMIN_LOGIN_KEY);}
+function enterAdmin(res){
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  orders=res.orders||[];
+  renderOrders();
+  detectNewOrders();
+  startTimers();
+  // 分批載入，避免登入瞬間同時打三個 Apps Script 請求
+  setTimeout(()=>loadMenu(false),300);
+  setTimeout(()=>loadStoreStatus(false),800);
+}
+function verifyAdminPin(pin,remember){
+  adminPin=pin;
+  return jsonp({action:'adminOrders',pin:adminPin},{retries:2,timeoutMs:25000}).then(res=>{
+    if(!res.ok){
+      const err=new Error(res.message||'登入失敗');
+      err.authFailure=String(res.message||'').includes('密碼');
+      throw err;
+    }
+    if(remember)saveAdminLogin(pin);
+    enterAdmin(res);
+    return true;
+  });
+}
+function loginAdmin(){
+  const pin=document.getElementById('pinInput').value.trim();
+  if(!pin){document.getElementById('loginMsg').textContent='請輸入後台密碼';return;}
+  document.getElementById('loginMsg').textContent='登入中，網路較慢時會自動重試...';
+  verifyAdminPin(pin,true).then(()=>{
+    document.getElementById('loginMsg').textContent='';
+  }).catch(err=>{
+    if(err&&err.authFailure)clearAdminLogin();
+    adminPin='';
+    document.getElementById('loginMsg').textContent=(err&&err.authFailure)?(err.message||'後台密碼錯誤'):'連線暫時不穩，登入資料未清除，請再按一次登入';
+  });
+}
+function tryAutoLogin(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(ADMIN_LOGIN_KEY)||'null');}catch(e){saved=null;}
+  if(!saved||!saved.pin||Number(saved.expires||0)<=Date.now()){clearAdminLogin();return;}
+  document.getElementById('loginMsg').textContent='正在使用已記住的登入，連線較慢時會自動重試...';
+  verifyAdminPin(String(saved.pin),false).catch(err=>{
+    adminPin='';
+    if(err&&err.authFailure){
+      clearAdminLogin();
+      document.getElementById('loginMsg').textContent='登入密碼已變更，請重新輸入密碼';
+    }else{
+      // 網路/Apps Script 暫時失敗時，不刪除 30 天登入
+      document.getElementById('loginMsg').textContent='目前連線不穩，已保留30天登入資料，請重新整理或稍後再試';
+    }
+  });
+}
+function logoutAdmin(){
+  clearAdminLogin();adminPin='';
+  if(autoTimer)clearInterval(autoTimer);
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('pinInput').value='';
+  document.getElementById('loginMsg').textContent='已登出';
+}
+function startTimers(){if(autoTimer)clearInterval(autoTimer);autoTimer=setInterval(()=>loadOrders(false),15000);}
+function manualRefresh(){loadOrders(true);if(!document.getElementById('menuPanel').classList.contains('hidden'))loadMenu();if(!document.getElementById('storePanel').classList.contains('hidden'))loadStoreStatus();if(!document.getElementById('printPanel').classList.contains('hidden'))printLoad65();}
+function switchTab(tab){['orders','menu','store','print'].forEach(x=>{document.getElementById(x+'Panel').classList.toggle('hidden',x!==tab);document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===tab);});if(tab==='menu')loadMenu();if(tab==='store')loadStoreStatus();if(tab==='print')printLoad65();}
+function setFilter(f){currentFilter=f;['All','New','Pending','Done','Cancel'].forEach(x=>{const el=document.getElementById('filter'+x);if(el)el.classList.remove('active');});const map={'全部':'All','已接單':'New','待付款':'Pending','已完成':'Done','取消':'Cancel'};const el=document.getElementById('filter'+map[f]);if(el)el.classList.add('active');renderOrders();}
+function loadOrders(showLoading){
+  if(!adminPin||ordersLoading)return;
+  ordersLoading=true;
+  const list=document.getElementById('ordersList');
+  if(showLoading&&!orders.length)list.innerHTML='<div class="loading">讀取訂單中...</div>';
+  jsonp({action:'adminOrders',pin:adminPin},{retries:1,timeoutMs:25000}).then(res=>{
+    if(!res.ok){
+      if(!orders.length)list.innerHTML='<div class="empty">❌ '+escapeHtml(res.message||'讀取失敗')+'</div>';
+      return;
+    }
+    orders=res.orders||[];
+    renderOrders();
+    detectNewOrders();
+  }).catch(()=>{
+    // 不清空既有訂單，避免營業中畫面突然變成「讀取失敗」
+    if(!orders.length&&showLoading)list.innerHTML='<div class="empty">⚠️ 連線暫時不穩，15秒後會自動重試</div>';
+  }).finally(()=>{ordersLoading=false;});
+}
+function renderOrders(){document.getElementById('newCount').textContent=orders.filter(o=>acceptedOrder659(o.status)).length;const pending=orders.some(o=>o.status==='待付款');document.getElementById('filterPending').classList.toggle('hidden',!pending&&currentFilter!=='待付款');document.getElementById('doneCount').textContent=orders.filter(o=>o.status==='已完成').length;document.getElementById('totalCount').textContent=orders.length;const list=document.getElementById('ordersList');let arr=orders;if(currentFilter!=='全部')arr=orders.filter(o=>orderStatus659(o.status)===currentFilter);if(!arr.length){list.innerHTML='<div class="empty">目前沒有訂單</div>';return;}list.innerHTML=arr.map(renderOrderCard).join('');}
+
+function formatAdminTime(v){
+  if(v===null || v===undefined) return '';
+  let s=String(v).trim();
+  if(!s) return '';
+  const m=s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if(m) return m[1].padStart(2,'0')+':'+m[2];
+  if(!isNaN(Number(s)) && Number(s)>=0 && Number(s)<1){
+    const total=Math.round(Number(s)*24*60);
+    const hh=String(Math.floor(total/60)%24).padStart(2,'0');
+    const mm=String(total%60).padStart(2,'0');
+    return hh+':'+mm;
+  }
+  if(s.includes('T')){
+    const d=new Date(s);
+    if(!isNaN(d.getTime())) return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+  return s;
+}
+
+function renderOrderCard(o){const st=orderStatus659(o.status);const cls=st==='已接單'?'new':st==='待付款'?'pending':st==='已完成'?'done':'cancel';const badge=st==='已接單'?'st-new':st==='待付款'?'st-processing':st==='已完成'?'st-done':'st-cancel';let actions='';if(st==='已接單')actions=`<button class="green" onclick="updateOrderStatus('${escapeAttr(o.orderId)}','已完成')">完成</button><button class="red" onclick="cancelOrder('${escapeAttr(o.orderId)}')">取消</button>`;else if(st==='待付款')actions=`<button class="gray" onclick="confirmPayment659('${escapeAttr(o.orderId)}')">確認付款並接單</button><button class="red" onclick="cancelOrder('${escapeAttr(o.orderId)}')">取消</button>`;else if(st==='已完成'||st==='取消')actions=`<button class="gray" onclick="updateOrderStatus('${escapeAttr(o.orderId)}','新訂單')">退回已接單</button>`;actions+=`<button class="secondary" onclick="toggleDetail('${escapeAttr(o.orderId)}')">查看內容</button>`;return `<div class="order-card ${cls}"><div class="order-head"><div class="order-id">#${escapeHtml(o.orderId||'')}</div><div class="status-badge ${badge}">${escapeHtml(st)}</div></div><div class="order-info"><b>${escapeHtml(o.name||'未填姓名')}</b>　${escapeHtml(o.phone||'')}<br>取餐：${escapeHtml(o.takeType||o.pickupType||'')}　時間：${escapeHtml(formatAdminTime(o.arriveTime))}<br>${escapeHtml(o.company||'')} ${escapeHtml(o.address||'')}<br>餐具：${escapeHtml(o.utensils||'')}　飲料袋：${escapeHtml(o.drinkBag||'')}<br><span class="amount">$${escapeHtml(String(o.amountTotal||0))}</span>　共 ${escapeHtml(String(o.qtyTotal||0))} 份</div><div class="actions">${actions}</div><div class="detail" id="detail-${escapeAttr(o.orderId)}">${escapeHtml(o.orderText||'無訂單內容')}</div></div>`;}
+function toggleDetail(orderId){const el=document.getElementById('detail-'+orderId);if(el)el.classList.toggle('show');}
+function updateOrderStatus(orderId,status){jsonp({action:'adminUpdateStatus',pin:adminPin,orderId:orderId,status:status}).then(res=>{if(!res.ok){alert(res.message||'更新失敗');return;}loadOrders(false);}).catch(()=>alert('更新失敗，請稍後再試'));}
+function confirmPayment659(orderId){if(confirm('確認這筆訂單已付款？'))updateOrderStatus(orderId,'新訂單');}
+function cancelOrder(orderId){if(confirm('確定取消訂單 '+orderId+'？'))updateOrderStatus(orderId,'取消');}
+function detectNewOrders(){
+  let hasNew=false;
+  for(const o of orders){
+    if(!o.orderId)continue;
+    const id=String(o.orderId);
+    if(!seenOrderIds659.has(id)&&(acceptedOrder659(o.status)||o.status==='待付款'))hasNew=true;
+    seenOrderIds659.add(id);
+  }
+  if(hasNew)playAlert();
+}
+function enableSound(){audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();soundEnabled=true;document.getElementById('soundStatus').textContent='鈴聲已啟用：每批新訂單提醒一次';document.getElementById('soundBtn').textContent='🔔 測試鈴聲';playAlert();}
+function playAlert(){if(!soundEnabled)return;audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const now=audioCtx.currentTime;[0,0.22,0.44,0.80,1.02,1.24].forEach((delay,i)=>{const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.type='square';osc.frequency.value=i%2?880:660;gain.gain.setValueAtTime(0.0001,now+delay);gain.gain.exponentialRampToValueAtTime(0.65,now+delay+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.16);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+delay);osc.stop(now+delay+0.18);});if(navigator.vibrate)navigator.vibrate([250,120,250,120,250]);}
+function loadMenu(preservePosition=false){
+  if(!adminPin||menuLoading||menuSaving||channelBusy664||Object.keys(menuChanges).length)return;
+  menuLoading=true;
+  const savedY=preservePosition?window.scrollY:0;
+  const list=document.getElementById('menuList');
+  if(!menuItems.length)list.innerHTML='<div class="loading">讀取品項中...</div>';
+  jsonp({action:'adminMenu',pin:adminPin},{retries:2,timeoutMs:25000}).then(res=>{
+    if(!res.ok||res.warning){
+      if(!menuItems.length)list.innerHTML='<div class="empty">❌ '+escapeHtml(res.message||'讀取失敗')+'</div>';
+      return;
+    }
+    dailySaleReady660=res.dailySaleVersion===660;saleDay660=res.saleDay||'';channelPolicy664=res.channelVersion===664?res.channelPolicy:null;
+    window.v62Options=res.options||[];window.v61Addons=res.addons||[];menuItems=res.items||[];
+    menuChanges={};
+    renderMenu(menuItems);
+    if(preservePosition)requestAnimationFrame(()=>window.scrollTo(0,savedY));
+  }).catch(()=>{
+    if(menuItems.length){
+      showMenuToast('⚠️ 連線不穩，保留目前品項，稍後再試');
+    }else{
+      list.innerHTML='<div class="empty">⚠️ 品項讀取暫時失敗，請按重新整理</div>';
+    }
+  }).finally(()=>{menuLoading=false;});
+}
+function getMenuCategories(items){return ['全部',...Array.from(new Set((items||[]).map(x=>x.category||'未分類')))];}
+let menuSearchTimer=null;
+let saleDay660='', dailySaleReady660=false;
+function taipeiDate660(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>['year','month','day'].includes(p.type)).reduce((a,p)=>(a[p.type]=p.value,a),{});}
+function checkMenuDay660(){const d=taipeiDate660(), day=d.year+'-'+d.month+'-'+d.day;if(saleDay660 && day!==saleDay660 && !document.getElementById('menuPanel').classList.contains('hidden'))loadMenu(true);if(channelStoreState664?.channelDay&&channelStoreState664.channelDay!==day&&!document.getElementById('storePanel').classList.contains('hidden'))loadStoreStatus(false);}
+setInterval(checkMenuDay660,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkMenuDay660();});
+function scheduleMenuFilter(){
+  if(menuSearchComposing) return;
+  clearTimeout(menuSearchTimer);
+  menuSearchTimer=setTimeout(applyMenuFilter,80);
+}
+function bindMenuSearchEvents(){
+  const input=document.getElementById('menuSearchInput');
+  if(!input || input.dataset.bound==='1') return;
+  input.dataset.bound='1';
+
+  input.addEventListener('compositionstart',()=>{
+    menuSearchComposing=true;
+    clearTimeout(menuSearchTimer);
+  });
+  input.addEventListener('compositionend',()=>{
+    menuSearchComposing=false;
+    // 部分中文輸入法會在 compositionend 之後才更新最後一個字。
+    setTimeout(applyMenuFilter,0);
+    setTimeout(applyMenuFilter,80);
+  });
+  input.addEventListener('input',(e)=>{
+    if(menuSearchComposing || e.isComposing) return;
+    scheduleMenuFilter();
+  });
+  // 手機瀏覽器與部分桌面輸入法的備援事件。
+  input.addEventListener('keyup',(e)=>{
+    if(menuSearchComposing || e.isComposing) return;
+    scheduleMenuFilter();
+  });
+  input.addEventListener('change',scheduleMenuFilter);
+  input.addEventListener('search',scheduleMenuFilter);
+}
+function clearMenuSearch(){
+  const el=document.getElementById('menuSearchInput');
+  if(el){el.value='';el.focus();}
+  menuSearchTerm='';
+  applyMenuFilter();
+}
+function setMenuCategory(cat){
+  menuCategoryFilter=cat||'全部';
+  applyMenuFilter();
+}
+function applyMenuFilter(){
+  const searchInput=document.getElementById('menuSearchInput');
+  const raw=searchInput ? searchInput.value : menuSearchTerm;
+  menuSearchTerm=String(raw||'').normalize('NFKC').trim();
+  const keyword=menuSearchTerm.toLocaleLowerCase('zh-Hant');
+  let visibleCount=0;
+
+  document.querySelectorAll('#menuList .menu-category').forEach(group=>{
+    const cat=String(group.dataset.category||'');
+    let groupVisible=0;
+    group.querySelectorAll('.menu-item').forEach(row=>{
+      const name=String(row.dataset.name||'').normalize('NFKC').toLocaleLowerCase('zh-Hant');
+      const rowCat=String(row.dataset.category||cat).normalize('NFKC').toLocaleLowerCase('zh-Hant');
+      const matchCat=menuCategoryFilter==='全部'||cat===menuCategoryFilter;
+      const matchKeyword=!keyword||(name+' '+rowCat).includes(keyword);
+      const show=matchCat&&matchKeyword;
+      row.style.display=show?'':'none';
+      if(show){groupVisible++;visibleCount++;}
+    });
+    group.style.display=groupVisible?'':'none';
+  });
+
+  document.querySelectorAll('#menuList .menu-category-filter button').forEach(btn=>{
+    btn.classList.toggle('active',(btn.dataset.category||'')===menuCategoryFilter);
+  });
+  const result=document.getElementById('menuResultNote');
+  if(result) result.textContent=`目前顯示 ${visibleCount} / ${menuItems.length} 個品項`;
+  const empty=document.getElementById('menuEmptySearch');
+  if(empty) empty.classList.toggle('hidden',visibleCount!==0);
+  const clear=document.querySelector('#menuList .menu-search-clear');
+  if(clear) clear.classList.toggle('show',!!menuSearchTerm);
+}
+function renderMenu(items,preservePosition=false){
+  const list=document.getElementById('menuList');
+  const savedY=preservePosition?window.scrollY:0;
+  const activeSearch=document.activeElement && document.activeElement.id==='menuSearchInput';
+  const searchCaret=activeSearch && typeof document.activeElement.selectionStart==='number' ? document.activeElement.selectionStart : null;
+  if(!items.length){list.innerHTML='<div class="empty">目前沒有品項</div>';updateMenuSaveNote();return;}
+  const categories=getMenuCategories(items);
+  if(!categories.includes(menuCategoryFilter))menuCategoryFilter='全部';
+  const groups={};
+  items.forEach(x=>{const cat=x.category||'未分類';if(!groups[cat])groups[cat]=[];groups[cat].push(x);});
+  let html=`<div class="menu-search-wrap">
+    <div class="menu-search-box"><input id="menuSearchInput" class="menu-search-input" type="search" placeholder="🔍 搜尋品項名稱，例如：蝦、咖哩、紅茶" value="${escapeAttr(menuSearchTerm)}"><button type="button" class="menu-search-clear ${menuSearchTerm?'show':''}" onclick="clearMenuSearch()">×</button></div>
+    <div class="menu-category-filter">${categories.map(cat=>`<button type="button" class="${cat===menuCategoryFilter?'active':''}" data-category="${escapeAttr(cat)}" onclick="setMenuCategory('${escapeAttr(cat)}')">${escapeHtml(cat)}</button>`).join('')}</div>
+    <div id="menuResultNote" class="menu-result-note">目前顯示 ${items.length} / ${items.length} 個品項</div>
+  </div>
+  <div id="menuSaveNote" class="menu-save-note">尚未變更</div>
+  <div class="notice">${dailySaleReady660?'勾選與價格可批次修改，最後按「儲存變更」。':'請先更新並部署 V6.6.0 Apps Script，再重新整理後台。'}</div>`;
+  html+='<div id="menuEmptySearch" class="menu-empty-search hidden">找不到符合條件的品項</div>';
+  Object.keys(groups).forEach(cat=>{
+    html+=`<div class="menu-category" data-category="${escapeAttr(cat)}"><div class="menu-title">${escapeHtml(cat)}</div>`;
+    groups[cat].forEach(item=>{
+      const changed=!!menuChanges[rowKey(item,'meal')];
+      html+=`<div class="menu-item ${changed?'changed':''}" data-name="${escapeAttr(item.name||'')}" data-category="${escapeAttr(cat)}"></div>`;
+    });
+    html+='</div>';
+  });
+  list.innerHTML=html;
+  renderChannelMenu664();
+  const panel=document.createElement('section');for(const kind of ['main','addon']){const h=document.createElement('h3');h.textContent=kind==='main'?'主食選項管理':'加購選項管理';panel.append(h);const reset=document.createElement('button');reset.textContent='全部恢復販售';reset.onclick=()=>stageReset(kind);panel.append(reset);for(const x of (window.v62Options||[]).filter(x=>x.kind===kind))v62Row(panel,x,kind);}list.append(panel);for(const row of list.querySelectorAll('.menu-item')){const x=items.find(i=>i.name===row.dataset.name);row.replaceChildren();v62Row(row,x,'meal');row.append(channelItem664(x));}
+  updateMenuSaveNote();
+  bindMenuSearchEvents();
+  applyMenuFilter();
+  if(preservePosition)requestAnimationFrame(()=>{
+    window.scrollTo(0,savedY);
+    if(activeSearch){
+      const input=document.getElementById('menuSearchInput');
+      if(input){
+        input.focus();
+        const pos=searchCaret===null?input.value.length:Math.min(searchCaret,input.value.length);
+        try{input.setSelectionRange(pos,pos);}catch(e){}
+      }
+    }
+  });
+}
+function updateMenuSaveNote(){
+  const n=Object.keys(menuChanges).length;
+  const el=document.getElementById('menuSaveNote');if(el)el.textContent=n?`尚有 ${n} 個品項未儲存`:'尚未變更';
+  const floating=document.getElementById('menuFloatingActions');if(floating)floating.classList.toggle('show',n>0);
+  const count=document.getElementById('menuFloatingCount');if(count)count.textContent=`已修改 ${n} 項`;
+  document.body.classList.toggle('menu-editing',n>0);
+}
+function discardMenuChanges(){
+  if(menuSaving)return;
+  if(Object.keys(menuChanges).length&&!confirm('確定放棄尚未儲存的品項變更？'))return;
+  menuChanges={};renderMenu(menuItems,true);
+}
+function showMenuToast(message){const t=document.getElementById('menuToast');if(!t)return;t.textContent='✅ '+(message||'已儲存成功');t.classList.add('show');clearTimeout(window.__menuToastTimer);window.__menuToastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+function rowKey(x,kind){return JSON.stringify([kind,x.name||'',x.option||'',x.base??'']);}
+function saleMode660(x){
+ return x.saleMode||(/隱藏/.test(x.status)||/^(TRUE|是|1)$/i.test(String(x.hidden))?'hidden':/售完|停售|暫停/.test(x.status)?'permanent':'normal');
+}
+function stageRow(x,kind,price,mode){
+ const key=rowKey(x,kind),original=saleMode660(x);
+ if(String(price)===String(x.price)&&mode===original)delete menuChanges[key];
+ else menuChanges[key]={kind,name:x.name||'',option:x.option||'',base:x.base??'',price,mode,originalPrice:x.price,originalMode:original};
+ updateMenuSaveNote();
+}
+function stageReset(kind){
+ if(menuSaving||!dailySaleReady660)return;
+ const items=kind==='meal'?menuItems:(window.v62Options||[]).filter(x=>x.kind===kind);
+ const modes=items.map(x=>menuChanges[rowKey(x,kind)]?.mode||saleMode660(x));
+ if(modes.includes('permanent')&&!confirm('包含持續停售品項，確定要全部恢復販售？隱藏品項會保留。'))return;
+ for(const x of items){const old=menuChanges[rowKey(x,kind)];if(['today','permanent'].includes(old?old.mode:saleMode660(x)))stageRow(x,kind,old?old.price:x.price,'normal');}
+ renderMenu(menuItems,true);
+}
+async function saveMenuChanges(){
+ if(menuSaving||menuLoading||channelBusy664||!dailySaleReady660)return;
+ const entries=Object.entries(menuChanges);if(!entries.length)return;
+ if(entries.some(([k,x])=>String(x.price).trim()===''||!Number.isSafeInteger(Number(x.price))||Number(x.price)<0)){alert('請確認價格為有效非負整數');return;}
+ menuSaving=true;const controls=[...document.querySelectorAll('#menuPanel input,#menuPanel button,#menuPanel select,#menuFloatingActions button')];const disabled=controls.map(b=>b.disabled);controls.forEach(b=>b.disabled=true);
+ let saved=0;
+ function commit(key,x,day){
+  const item=(x.kind==='meal'?menuItems:(window.v62Options||[])).find(i=>rowKey(i,x.kind)===key);
+  if(item){if(String(x.price)!==String(x.originalPrice))item.price=Number(x.price);if(x.mode!==x.originalMode){item.saleMode=x.mode;item.status=x.mode==='normal'?'正常':'售完';item.soldOutDate=x.mode==='today'?day:'';}}
+  delete menuChanges[key];saved++;
+ }
+ try{
+  // Small batches keep the existing JSONP URL within a reasonable size.
+  for(let i=0;i<entries.length;i+=8){
+   const batch=entries.slice(i,i+8);
+   const changes=batch.map(([key,x])=>({kind:x.kind,name:x.name,option:x.option,base:x.base,price:String(x.price)!==String(x.originalPrice)?Number(x.price):null,mode:x.mode!==x.originalMode?x.mode:null}));
+   const r=await jsonp({action:'v660MenuSave',pin:adminPin,changes:JSON.stringify(changes)});
+   (r.applied||[]).forEach(j=>{if(batch[j])commit(...batch[j],r.saleDay||saleDay660);});
+   if(!r.ok)throw Error(r.message||'儲存失敗，請確認 Apps Script 已更新');
+   if((r.applied||[]).length!==batch.length)throw Error('部分品項未確認儲存');
+  }
+  showMenuToast('已儲存 '+saved+' 項');
+ }catch(e){alert('已確認儲存 '+saved+' 項，剩餘變更已保留，請重試：'+e.message);}
+ finally{menuSaving=false;controls.forEach((b,i)=>b.disabled=disabled[i]);renderMenu(menuItems,true);if(!Object.keys(menuChanges).length)loadMenu(true);}
+}
+window.addEventListener('beforeunload',function(e){if(Object.keys(menuChanges).length){e.preventDefault();e.returnValue='';}});
+function v62Row(parent,x,kind){
+ const pending=menuChanges[rowKey(x,kind)];
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;width:100%';
+ const label=document.createElement('span');label.textContent=kind==='meal'?x.name:x.option+(kind==='main'&&x.option==='雞絲麵'?'｜'+(Number(x.base)===10?'主廚獨家－鍋類':'鍋燒'):'')+'（原 +$'+x.base+'）';label.style.flex='1 1 130px';
+ const price=document.createElement('input');price.type='number';price.min=0;price.value=pending?pending.price:x.price;price.style.width='75px';
+ let mode=pending?pending.mode:saleMode660(x);
+ const status=document.createElement('input');status.type='checkbox';status.style.cssText='width:24px;height:24px;accent-color:#2f9e44;cursor:pointer';
+ const state=document.createElement('span'),toggle=document.createElement('label');toggle.style.cssText='display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer';toggle.append(status,state);
+ const choice=document.createElement('select');choice.style.cssText='max-width:100%;min-height:40px;font-size:14px;padding:5px;color:#a92323;background:#fff';
+ for(const [v,t] of [['today','今日售完｜隔天恢復'],['permanent','持續停售｜手動恢復']]){const o=document.createElement('option');o.value=v;o.textContent=t;choice.append(o);}
+ price.disabled=!dailySaleReady660;status.disabled=!dailySaleReady660||mode==='hidden';choice.disabled=!dailySaleReady660||mode==='hidden';
+ const paint=()=>{status.checked=mode==='normal';state.textContent=(kind==='meal'?'全店：':'')+(mode==='hidden'?'隱藏':mode==='normal'?'正常':'停售');state.style.color=mode==='normal'?'#2f9e44':'#a92323';choice.style.display=['today','permanent'].includes(mode)?'':'none';choice.value=mode;row.style.background=menuChanges[rowKey(x,kind)]?'#fff8e8':'';};
+ const change=()=>{if(menuSaving||!dailySaleReady660)return;stageRow(x,kind,price.value,mode);paint();};
+ status.onchange=()=>{mode=status.checked?'normal':'today';change();};choice.onchange=()=>{mode=choice.value;change();};price.oninput=change;paint();row.append(label,price,toggle,choice);parent.append(row);
+}
+function resetAllMenuNormal(){stageReset('meal');}
+function loadStoreStatus(showLoading=true){
+  if(!adminPin||storeLoading||channelBusy664)return;
+  storeLoading=true;
+  const waitRequestRevision=waitRevision658;
+  const box=document.getElementById('storeStatusBox');
+  const msg=document.getElementById('storeMsg');
+  if(showLoading&&box&&!box.dataset.loaded)box.textContent='讀取中...';
+  if(msg)msg.textContent='';
+  jsonp({action:'adminStoreStatus',pin:adminPin},{retries:2,timeoutMs:25000}).then(res=>{
+    if(!res.ok){
+      if(box&&!box.dataset.loaded){box.className='store-status store-closed';box.textContent='讀取失敗：'+(res.message||'');}
+      return;
+    }
+    if(box)box.dataset.loaded='1';
+    renderStoreStatus(res.store||res);
+    if(waitRequestRevision===waitRevision658 && !waitSaving658)renderWaitAdmin658((res.store||res).waitMinutes);
+  }).catch(()=>{
+    if(msg)msg.textContent='⚠️ 連線暫時不穩，已保留目前設定，請稍後再試';
+  }).finally(()=>{storeLoading=false;});
+}
+let waitSaving658=false,waitDirty658=false,waitReady658=false,waitRevision658=0;
+function renderWaitAdmin658(value,force=false){
+  const field=document.getElementById('waitMinutes658');
+  const save=document.getElementById('waitSave658');
+  const current=document.getElementById('waitCurrent658');
+  if(!Number.isInteger(value)||value<0||value>999){
+    if(!waitReady658)current.textContent='尚未取得設定，請先更新 Apps Script 後重新讀取。';
+    return;
+  }
+  waitReady658=true;
+  current.textContent=value===0?'目前：前台不顯示等候提醒':'目前前台：外帶訂餐須等候約 '+value+' 分鐘';
+  if(!waitDirty658||force)field.value=String(value);
+  field.disabled=save.disabled=waitSaving658;
+}
+function editWait658(){
+  waitDirty658=true;
+  document.getElementById('waitMsg658').textContent='尚未更新，請按「立即更新」。';
+}
+async function saveWait658(){
+  if(!adminPin||!waitReady658||waitSaving658)return;
+  const field=document.getElementById('waitMinutes658'), save=document.getElementById('waitSave658'), msg=document.getElementById('waitMsg658');
+  if(!field.validity.valid||!/^\d{1,3}$/.test(field.value)){msg.textContent='請輸入 0～999 的整數分鐘。';return;}
+  const n=Number(field.value);
+  const pin=adminPin;
+  waitRevision658++;waitSaving658=true;field.disabled=save.disabled=true;msg.textContent='更新中…';
+  try{
+    const r=await jsonp({action:'adminSaveWait658',pin,waitMinutes:n},{retries:0});
+    if(adminPin!==pin)return;
+    if(!r.ok||r.waitMinutes!==n)throw Error(r.message||'更新未確認');
+    waitDirty658=false;renderWaitAdmin658(r.waitMinutes,true);
+    msg.textContent=n===0?'已更新：前台隱藏提醒。':'已更新為 '+n+' 分鐘；已開啟的前台將自動同步。';
+  }catch(e){
+    if(adminPin===pin)msg.textContent='更新未確認：'+e.message+'。請重新讀取確認。';
+  }finally{
+    waitSaving658=false;field.disabled=save.disabled=!waitReady658;
+  }
+}
+function renderStoreStatus(s){calLoad64(s);const box=document.getElementById('storeStatusBox');const weekdays=String(s.openWeekdays??'1,2,3,4,5,6').split(',').filter(x=>x!=='');const deliveryEnabled=document.getElementById('deliveryEnabled');const deliveryCutoffTime=document.getElementById('deliveryCutoffTime');const deliveryTodayCutoffTime=document.getElementById('deliveryTodayCutoffTime');const deliveryPreview=document.getElementById('deliveryPreview');const enabledValue=String(s.deliveryEnabled??'TRUE').toUpperCase()!=='FALSE';const defaultCutoffValue=s.deliveryDefaultCutoffTime||s.deliveryCutoffTime||'';const todayCutoffValue=s.deliveryTodayCutoffTime||'';const effectiveCutoffValue=s.deliveryCutoffTime||todayCutoffValue||defaultCutoffValue||'';if(deliveryEnabled)deliveryEnabled.checked=enabledValue;if(deliveryCutoffTime)deliveryCutoffTime.value=defaultCutoffValue;if(deliveryTodayCutoffTime)deliveryTodayCutoffTime.value=todayCutoffValue;if(deliveryPreview){const enabledText=enabledValue?'啟用外送':'停用外送';const defaultText=defaultCutoffValue||'不限制';const todayText=todayCutoffValue||'未設定';const effectiveText=effectiveCutoffValue||'不限制';const frontText=s.deliveryAllowed===false?'前台將切換外帶':'前台可選外送';deliveryPreview.innerHTML=`目前：${enabledText}｜預設截止：${defaultText}｜今日覆蓋：${todayText}｜實際使用：${effectiveText}｜${frontText}`;}document.querySelectorAll('.weekday').forEach(cb=>{cb.checked=weekdays.includes(cb.value);});renderChannelStore664(s);}
+function markDeliveryChanged(){const note=document.getElementById('deliveryMsg');if(note)note.textContent='外送設定尚未儲存';}
+function saveDeliverySettings(){const enabled=document.getElementById('deliveryEnabled').checked?'TRUE':'FALSE';const cutoff=document.getElementById('deliveryCutoffTime').value||'';const todayCutoff=document.getElementById('deliveryTodayCutoffTime').value||'';const note=document.getElementById('deliveryMsg');if(note)note.textContent='儲存中...';jsonp({action:'adminSaveDeliverySettings',pin:adminPin,deliveryEnabled:enabled,deliveryCutoffTime:cutoff,deliveryTodayCutoffTime:todayCutoff}).then(res=>{if(!res.ok){if(note)note.textContent=res.message||'儲存失敗';alert(res.message||'儲存失敗');return;}if(note)note.textContent='已儲存外送設定';loadStoreStatus();}).catch(()=>{if(note)note.textContent='儲存失敗，請稍後再試';alert('儲存失敗，請稍後再試');});}
+function saveWeekdays(){const days=Array.from(document.querySelectorAll('.weekday:checked')).map(cb=>cb.value).join(',');jsonp({action:'adminSaveStoreSchedule',pin:adminPin,openWeekdays:days}).then(res=>{if(!res.ok){alert(res.message||'儲存失敗');return;}document.getElementById('storeMsg').textContent='已儲存公休日設定';loadStoreStatus();}).catch(()=>alert('儲存失敗，請稍後再試'));}
+function setManualPause(value){const text=value==='TRUE'?'確定要暫停接單？':'確定要開放接單？';if(!confirm(text))return;jsonp({action:'adminSetManualPause',pin:adminPin,manualPause:value}).then(res=>{if(!res.ok){alert(res.message||'更新失敗');return;}loadStoreStatus();}).catch(()=>alert('更新失敗，請稍後再試'));}
+function escapeHtml(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function escapeAttr(s){return escapeHtml(s).replace(/'/g,'&#39;');}
+let calBase64={},calPending64={},calStore64=null,calBusy64=false,calMonth64=null;
+function calLoad64(s){if(!s.calendar64)return;calStore64=s;calBase64=s.calendar64;if(!calMonth64){const d=s.date.split('-').map(Number);calMonth64=new Date(d[0],d[1]-1,1);}calRender64();}
+function calMove64(n){if(!calMonth64)return;calMonth64=new Date(calMonth64.getFullYear(),calMonth64.getMonth()+n,1);calRender64();}
+function calKey64(d){return `${calMonth64.getFullYear()}-${String(calMonth64.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function calEdit64(k,v){if(calBusy64)return;if(v===(calBase64[k]||'default'))delete calPending64[k];else calPending64[k]=v;calRender64();}
+function calRender64(){if(!calStore64||!calMonth64)return;const y=calMonth64.getFullYear(),m=calMonth64.getMonth(),days=new Date(y,m+1,0).getDate();document.getElementById('calTitle64').textContent=`${y} 年 ${m+1} 月`;let html=['日','一','二','三','四','五','六'].map(x=>`<strong>${x}</strong>`).join('')+'<span></span>'.repeat(calMonth64.getDay());const week=String(calStore64.openWeekdays??'1,2,3,4,5,6').split(',');for(let d=1;d<=days;d++){const k=calKey64(d),w=new Date(y,m,d).getDay(),v=calPending64[k]||calBase64[k]||'default';const closed=v==='closed'||!week.includes(String(w));const blocked=v==='noDelivery'||(!calStore64.allowedDates64.includes(k)&&((!calStore64.holidayDeliveryOpen&&(w===0||w===6))||(!calStore64.nationalHolidayDeliveryOpen&&calStore64.blockedDates64.includes(k))));const state=closed?'closed':blocked?'noDelivery':'normal';html+=`<button type="button" class="${state} ${k in calPending64?'changed':''}" onclick="calEdit64('${k}',document.getElementById('calMode64').value)">${d}<small>${closed?'公休':blocked?'不外送':'營業'}</small></button>`;}document.getElementById('calGrid64').innerHTML=html;const n=Object.keys(calPending64).length;document.getElementById('calFloat64').hidden=!n;document.getElementById('calCount64').textContent=`未儲存 ${n} 天`;document.getElementById('calSave64').disabled=calBusy64;}
+function calClear64(){if(!calMonth64||calBusy64)return;const days=new Date(calMonth64.getFullYear(),calMonth64.getMonth()+1,0).getDate();for(let d=1;d<=days;d++)calEdit64(calKey64(d),'default');}
+function calDiscard64(){if(calBusy64)return;calPending64={};calRender64();}
+async function calSave64(){if(calBusy64)return;const entries=Object.entries(calPending64);if(!entries.length)return;if(entries.length>100){alert('每次最多儲存100天');return;}calBusy64=true;calRender64();const msg=document.getElementById('calMsg64');try{const res=await jsonp({action:'adminSaveCalendar64',pin:adminPin,changes:JSON.stringify(calPending64)},{retries:0});if(!res.ok)throw Error(res.message||'儲存失敗');calBase64=res.calendar64;calPending64={};msg.textContent='已儲存月曆設定';loadStoreStatus();}catch(e){msg.textContent='儲存未確認，保留變更，請重試';}finally{calBusy64=false;calRender64();}}
+document.addEventListener('DOMContentLoaded',tryAutoLogin);
+
+// V6.5 列印管理（僅進入列印分頁或手動刷新時讀取）
+const printLabels65={WAITING:'等待出單',RETRY:'稍後重試',CLAIMED:'手機處理中',SENT:'已送出列印',FAILED:'列印異常',UNKNOWN:'列印結果不明',NEED_CHECK:'請檢查紙本',DISABLED:'未啟用',CONFIRMED:'已人工確認'};
+const printTone65={WAITING:'neutral',RETRY:'warn',CLAIMED:'neutral',SENT:'good',FAILED:'error',UNKNOWN:'warn',NEED_CHECK:'warn',DISABLED:'neutral',CONFIRMED:'good'};
+function printBadge65(state,count){
+  const badge=document.createElement('span');
+  badge.className='print-status-badge65 print-status-'+(printTone65[state]||'neutral')+'65';
+  badge.textContent=(printLabels65[state]||state)+(count===undefined?'':' '+count);
+  return badge;
+}
+const printMode65={normal:'一般',group:'團揪',dine:'內用'};
+let printBusy65=false;
+const el65=id=>document.getElementById(id);
+function printMsg(text){el65('printMsg65').textContent=text;}
+function printRender65(r){
+  const c=r.cfg;
+  ['Enabled','Normal','Group','Dine'].forEach(k=>el65('print'+k+'65').checked=!!c[k.toLowerCase()]);
+  el65('printFont65').value=String(c.font);el65('printGap65').value=String(c.gap);
+  const hb=r.heartbeat,ok=hb&&Date.now()-hb<90000;
+  el65('printHeart65').textContent=ok?'🟢 手機最近有回報（不代表熱感機有紙）':hb?'🟠 手機最後回報：'+new Date(hb).toLocaleString('zh-TW',{hour12:false}):'⚪ 尚未收到手機回報／超過5分鐘未回報';
+  const counts=el65('printCounts65');counts.replaceChildren();
+  const countEntries=Object.entries(r.counts||{});
+  if(!countEntries.length)counts.textContent='目前沒有列印任務';
+  else countEntries.forEach(([state,count])=>counts.append(printBadge65(state,count)));
+  const holder=el65('printRows65');holder.replaceChildren();
+  if(!r.rows.length){holder.textContent='目前沒有列印任務（歷史訂單不會自動補印）。';return;}
+  r.rows.forEach(row=>{
+    const wrap=document.createElement('div');wrap.className='print-row65';
+    const title=document.createElement('strong');title.className='print-row-title65';
+    const order=document.createElement('span');order.textContent=row.orderId+'｜'+(printMode65[row.mode]||row.mode);
+    title.append(order,printBadge65(row.state));wrap.append(title);
+    const detail=document.createElement('div');detail.className='small';detail.textContent=(row.time?new Date(row.time).toLocaleString('zh-TW',{hour12:false}):'')+'　嘗試 '+row.attempt+' 次　'+(row.detail||'');wrap.append(detail);
+    const act=document.createElement('div');act.className='store-actions';
+    if(['SENT','CONFIRMED','FAILED','UNKNOWN','NEED_CHECK','DISABLED'].includes(row.state)){
+      const b=document.createElement('button');b.textContent='補印';b.className='gray';b.onclick=()=>printChange65(row,'Reprint');act.append(b);
+    }
+    if(['SENT','FAILED','UNKNOWN','NEED_CHECK','WAITING','RETRY','DISABLED'].includes(row.state)){
+      const b=document.createElement('button');b.textContent='確認不再出單';b.className='gray';b.onclick=()=>printChange65(row,'Confirm');act.append(b);
+    }
+    wrap.append(act);holder.append(wrap);
+  });
+}
+async function printLoad65(){
+  if(printBusy65)return;printBusy65=true;el65('printSave65Btn').disabled=true;printMsg('讀取列印狀態中…');
+  try{const r=await jsonp({action:'v65PrintAdminStatus',pin:adminPin},{retries:0});if(!r.ok)throw Error(r.message||'請先更新正式 Apps Script');printRender65(r);printMsg('已更新');el65('printSave65Btn').disabled=false;}
+  catch(e){printMsg('無法讀取：'+e.message);el65('printRows65').textContent='請更新程式並執行初始化。';}
+  finally{printBusy65=false;}
+}
+async function printSave65(){
+  if(printBusy65)return;
+  if(el65('printEnabled65').checked&&!confirm('啟用自動列印後，新訂單及原本等待中的有效任務將由店內手機接收。確定儲存？'))return;
+  printBusy65=true;el65('printSave65Btn').disabled=true;
+  const p={action:'v65PrintAdminSave',pin:adminPin,font:el65('printFont65').value,gap:el65('printGap65').value};
+  ['Enabled','Normal','Group','Dine'].forEach(k=>p[k.toLowerCase()]=el65('print'+k+'65').checked?'1':'0');
+  try{const r=await jsonp(p,{retries:0});if(!r.ok)throw Error(r.message||'儲存失敗');}
+  catch(e){alert('設定未確認：'+e.message+'。請重新讀取再確認，不要連續儲存。');}
+  finally{printBusy65=false;await printLoad65();}
+}
+async function printChange65(row,op){
+  if(printBusy65)return;
+  const message=op==='Reprint'?'請先確認紙本未印出、停止可能仍在處理這筆訂單的手機。補印會產生新任務並標示補印，可能造成重複製作。確定補印？':'請確認已取得紙本訂單或已人工處理。按下後此任務不再自動出單。確定？';
+  if(!confirm(message))return;
+  printBusy65=true;
+  try{const r=await jsonp({action:'v65PrintAdmin'+op,pin:adminPin,id:row.id,state:row.rawState,time:row.time},{retries:0});if(!r.ok)throw Error(r.message||'操作失敗');}
+  catch(e){alert('操作未確認：'+e.message+'。請重新整理確認狀態。');}
+  finally{printBusy65=false;await printLoad65();}
+}
+
+
+// V6.6.4：通路快速設定立即生效，不會擾動價格與全店停售的未儲存變更。
+let channelPolicy664=null, channelBusy664=false, channelStoreState664=null;
+const channelNames664={outside:'外帶／外送／團揪',dine:'內用'};
+function channelKey664(name){return String(name||'').replace(/🌶️|🌶/g,'').trim();}
+function channelBtn664(scope,kind,key,paused,reason=''){
+ const b=document.createElement('button');b.type='button';b.dataset.channel664='1';
+ const label=channelNames664[scope];
+ b.className=reason?'channel-muted':paused?'channel-stop':'channel-open';
+ b.textContent=label+'：'+(reason|| (paused?'已暫停｜點擊恢復':'開放中｜點擊暫停'));
+ b.disabled=!!reason||channelBusy664||!channelPolicy664&&kind!=='orders';
+ b.onclick=()=>changeChannel664(scope,kind,key,!paused);
+ return b;
+}
+function renderChannelMenu664(){
+ const reset=document.getElementById('channelMenuReset664');reset.replaceChildren();
+ if(!channelPolicy664){reset.textContent='請先更新 Apps Script 並執行 setupV664，再重新讀取品項。';return;}
+ const wrap=document.createElement('div');wrap.className='channel664';
+ const button=document.createElement('button');button.type='button';button.dataset.channel664='1';button.textContent='恢復全部通路臨時停售';button.className='channel-open';
+ button.disabled=channelBusy664;
+ button.onclick=()=>{if(confirm('確定解除全部內用及外帶／外送／團揪的臨時餐點停售？全店售完、長期停售、接單暫停不受影響。'))changeChannel664('both','reset','',false);};
+ wrap.append(button);reset.append(wrap);
+ for(const group of document.querySelectorAll('#menuList .menu-category')){
+   const bar=document.createElement('div');bar.className='channel664 channelCategory664';
+   const key=String(group.dataset.category||'未分類').trim()||'未分類';
+   const hint=document.createElement('small');hint.textContent='整類快速開關（含整類所有品項）';bar.append(hint);
+   for(const scope of ['outside','dine'])bar.append(channelBtn664(scope,'category',key,channelPolicy664[scope].categories.includes(key)));
+   group.querySelector('.menu-title').after(bar);
+ }
+}
+function channelItem664(x){
+ const bar=document.createElement('div');bar.className='channel664 channelItem664';
+ if(!channelPolicy664)return bar;
+ const cat=String(x.category||'').trim()||'未分類',key=channelKey664(x.name);
+ const global=saleMode660(x);
+ for(const scope of ['outside','dine']){
+   const state=channelPolicy664[scope],own=state.items.includes(key),category=state.categories.includes(cat);
+   // 分類恢復只解除分類層，不會清掉單品獨立停售。
+   const reason=global==='hidden'?'全店隱藏':global!=='normal'?'全店停售':category?'分類已暫停':'';
+   bar.append(channelBtn664(scope,'item',key,own,reason));
+ }
+ return bar;
+}
+function renderChannelStore664(s){
+ channelStoreState664=s;
+ const box=document.getElementById('storeStatusBox'),panel=document.getElementById('channelStore664');
+ panel.replaceChildren();
+ const ready=s.channelVersion===664;
+ if(!ready){box.className='store-status store-closed';box.textContent='請先執行 setupV664 並重新讀取';return;}
+ const p=s.pauseOutside,d=s.pauseDine;
+ box.className='store-status '+(!s.isOpenToday?'store-closed':p||d?'store-pause':'store-open');
+ box.textContent=!s.isOpenToday?'🔴 今日公休':p&&d?'🔴 內用與外帶皆暫停':p?'外帶／外送暫停；內用開放':d?'外帶／外送開放；內用暫停':'🟢 今日營業中・開放接單';
+ const bar=document.createElement('div');bar.className='channel664 channelStore664';
+ for(const scope of ['outside','dine'])bar.append(channelBtn664(scope,'orders','',scope==='outside'?p:d));
+ panel.append(bar);
+}
+async function changeChannel664(scope,kind,key,paused){
+ if(channelBusy664||menuLoading||menuSaving||storeLoading||!adminPin)return;
+ if(kind!=='orders'&&!channelPolicy664)return;
+ if(kind==='orders'&&channelStoreState664?.channelVersion!==664)return;
+ channelBusy664=true;
+ const buttons=[...document.querySelectorAll('[data-channel664]')],old=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
+ let failed=false;
+ try{
+  const r=await jsonp({action:'v664ChannelSave',pin:adminPin,scope,kind,key,paused:paused?'1':'0'},{retries:0,timeoutMs:25000});
+  if(!r.ok||!r.channelPolicy)throw Error(r.message||'更新未確認');
+  channelPolicy664=r.channelPolicy;
+  if(channelStoreState664)channelStoreState664={...channelStoreState664,pauseOutside:r.channelPolicy.outside.orders,pauseDine:r.channelPolicy.dine.orders,channelDay:r.channelPolicy.day};
+  if(kind==='orders'){const msg=document.getElementById('storeMsg');if(msg)msg.textContent='接單狀態已更新。';}
+  else showMenuToast('通路販售已更新');
+ }catch(e){failed=true;alert('更新未確認：'+e.message+'。請重新讀取確認，不要連續點擊。');}
+ finally{
+   channelBusy664=false;buttons.forEach((b,i)=>b.disabled=old[i]);
+   if(menuItems.length)renderMenu(menuItems,true);
+   if(channelStoreState664)renderChannelStore664(channelStoreState664);
+   if(failed){
+      if(kind==='orders')loadStoreStatus();
+      else if(!Object.keys(menuChanges).length)loadMenu(true);
+   }
+ }
+}
+</script>
+</body>
+</html>
